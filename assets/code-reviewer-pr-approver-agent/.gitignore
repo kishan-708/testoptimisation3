@@ -8,3 +8,8 @@ __pycache__/
 .venv/
 venv/
 .DS_Store
+local.env
+.env.local
+*.env
+*.log
+*.db
