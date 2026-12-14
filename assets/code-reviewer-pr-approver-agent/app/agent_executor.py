@@ -59,7 +59,16 @@ class AgentExecutor(A2AAgentExecutor):
         except Exception:
             logger.exception("Failed to load tools from Agent Gateway")
 
-        tools = [*tools, *self.builtin_tools]
+        # Deduplicate by tool name: MCP tools take priority over builtin tools.
+        # Duplicate names cause the SAP LLM Module to reject tool calls with
+        # "No tool output found", so we keep only the first occurrence of each name.
+        seen_names: set[str] = set()
+        deduplicated: list = []
+        for tool in [*tools, *self.builtin_tools]:
+            if tool.name not in seen_names:
+                seen_names.add(tool.name)
+                deduplicated.append(tool)
+        tools = deduplicated
 
         # Wrap all tools with prompt injection scanning for uniform protection
         tools = [wrap_tool(tool) for tool in tools]

@@ -76,8 +76,18 @@ def _build_mock_tools() -> list[BaseTool]:
 
     tools: list[BaseTool] = []
 
-    for server in mock_data.get("servers", {}).values():
-        for tool_name, tool_def in server.get("tools", {}).items():
+    # Support both flat format {"tools": [...]} and server format {"servers": {...}}
+    flat_tools = mock_data.get("tools")
+    if isinstance(flat_tools, list):
+        tool_items = [(t["name"], t) for t in flat_tools if isinstance(t, dict) and "name" in t]
+    else:
+        tool_items = [
+            (tool_name, tool_def)
+            for server in mock_data.get("servers", {}).values()
+            for tool_name, tool_def in server.get("tools", {}).items()
+        ]
+
+    for tool_name, tool_def in tool_items:
             description = tool_def.get("description", "")
             mock_response = tool_def.get("mock_response", {})
             input_schema = tool_def.get("input_schema", {})

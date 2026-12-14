@@ -13,7 +13,7 @@
         "required": ["owner", "repo", "pull_number"]
       },
       "mock_response": {
-        "number": 42,
+        "number": 1,
         "title": "Add user authentication feature",
         "body": "Implements JWT-based user authentication with login and logout endpoints.",
         "state": "open",
