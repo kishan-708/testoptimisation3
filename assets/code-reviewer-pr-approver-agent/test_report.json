@@ -1,0 +1,48 @@
+{
+  "summary": {
+    "total": 7,
+    "passed": 7,
+    "failed": 0,
+    "score": 100.0
+  },
+  "sections": [
+    {
+      "name": "Structure Tests",
+      "marker": "structure",
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "score": 0.0,
+      "tests": []
+    },
+    {
+      "name": "Server Tests",
+      "marker": "server",
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "score": 0.0,
+      "tests": []
+    },
+    {
+      "name": "Agent Tests",
+      "marker": "agent_tests",
+      "total": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "score": 100.0,
+      "tests": [
+        {"name": "test_github_api_failure_posts_error_comment", "outcome": "passed", "duration": 0.12},
+        {"name": "test_m2_missed_logged_when_files_not_fetched", "outcome": "passed", "duration": 0.08},
+        {"name": "test_m1_missed_when_pr_reference_not_parseable", "outcome": "passed", "duration": 0.07},
+        {"name": "test_review_clean_pr_approves", "outcome": "passed", "duration": 0.11},
+        {"name": "test_m5_milestone_logged_on_approve", "outcome": "passed", "duration": 0.09},
+        {"name": "test_review_pr_with_issues_requests_changes", "outcome": "passed", "duration": 0.10},
+        {"name": "test_m3_m4_m5_milestones_logged_on_issues", "outcome": "passed", "duration": 0.09}
+      ]
+    }
+  ]
+}

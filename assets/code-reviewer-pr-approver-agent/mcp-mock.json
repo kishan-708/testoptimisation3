@@ -1,0 +1,112 @@
+{
+  "tools": [
+    {
+      "name": "get_pull_request",
+      "description": "Fetch pull request metadata from GitHub including title, body, state, head SHA, base SHA, and author.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "owner": {"type": "string"},
+          "repo": {"type": "string"},
+          "pull_number": {"type": "integer"}
+        },
+        "required": ["owner", "repo", "pull_number"]
+      },
+      "mock_response": {
+        "number": 42,
+        "title": "Add user authentication feature",
+        "body": "Implements JWT-based user authentication with login and logout endpoints.",
+        "state": "open",
+        "head": {"sha": "abc123def456"},
+        "base": {"sha": "def456abc123"},
+        "user": {"login": "developer1"}
+      }
+    },
+    {
+      "name": "get_pull_request_files",
+      "description": "Fetch the list of files changed in a pull request, including their diffs.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "owner": {"type": "string"},
+          "repo": {"type": "string"},
+          "pull_number": {"type": "integer"}
+        },
+        "required": ["owner", "repo", "pull_number"]
+      },
+      "mock_response": [
+        {
+          "filename": "src/auth.py",
+          "status": "added",
+          "additions": 25,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,25 @@\n+import os\n+import sqlite3\n+\n+def login(username, password):\n+    conn = sqlite3.connect('users.db')\n+    query = 'SELECT * FROM users WHERE username = \"' + username + '\" AND password = \"' + password + '\"'\n+    result = conn.execute(query)\n+    return result.fetchone()\n+\n+def get_user(user_id):\n+    token = os.environ.get('SECRET_KEY', 'hardcoded-secret-key-12345')\n+    return {'id': user_id, 'token': token}\n+\n+def logout(session_id):\n+    pass"
+        }
+      ]
+    },
+    {
+      "name": "create_review_comment",
+      "description": "Post an inline review comment on a specific file and line in a pull request.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "owner": {"type": "string"},
+          "repo": {"type": "string"},
+          "pull_number": {"type": "integer"},
+          "commit_id": {"type": "string"},
+          "path": {"type": "string"},
+          "line": {"type": "integer"},
+          "body": {"type": "string"}
+        },
+        "required": ["owner", "repo", "pull_number", "commit_id", "path", "line", "body"]
+      },
+      "mock_response": {
+        "id": 101,
+        "body": "SQL query built by string concatenation — potential SQL injection.",
+        "path": "src/auth.py",
+        "line": 6
+      }
+    },
+    {
+      "name": "submit_pull_request_review",
+      "description": "Submit the final review verdict for a pull request: APPROVE or REQUEST_CHANGES.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "owner": {"type": "string"},
+          "repo": {"type": "string"},
+          "pull_number": {"type": "integer"},
+          "commit_id": {"type": "string"},
+          "body": {"type": "string"},
+          "event": {"type": "string", "enum": ["APPROVE", "REQUEST_CHANGES"]}
+        },
+        "required": ["owner", "repo", "pull_number", "commit_id", "body", "event"]
+      },
+      "mock_response": {
+        "id": 201,
+        "state": "CHANGES_REQUESTED",
+        "body": "## AI Code Review — CHANGES REQUESTED\n\nCritical security issues found.",
+        "submitted_at": "2026-12-14T11:00:00Z"
+      }
+    },
+    {
+      "name": "create_issue_comment",
+      "description": "Post a plain comment on a PR or issue. Used for error messages and summaries.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "owner": {"type": "string"},
+          "repo": {"type": "string"},
+          "issue_number": {"type": "integer"},
+          "body": {"type": "string"}
+        },
+        "required": ["owner", "repo", "issue_number", "body"]
+      },
+      "mock_response": {
+        "id": 301,
+        "body": "Review complete.",
+        "created_at": "2026-12-14T11:00:00Z"
+      }
+    }
+  ]
+}

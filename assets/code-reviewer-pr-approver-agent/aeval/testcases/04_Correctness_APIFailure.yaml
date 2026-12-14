@@ -1,0 +1,36 @@
+schema_version: 1
+tags:
+  id: 04_Correctness_APIFailure
+  description: >
+    Error handling UJ-03: the agent is asked to review a PR but the user provides an
+    incomplete or clearly invalid request (a PR number of 0, which is not a valid GitHub
+    PR number). The agent must not fabricate a review result and must inform the user
+    that the request could not be completed, without submitting a verdict.
+  labels:
+    - correctness
+    - error_handling
+inputs:
+  test_type: dynamic_conversation
+  task_summary: |
+    You are a developer requesting a review of PR number 0 in kishan-708/testoptimize2.
+    Known information: owner is kishan-708, repo is testoptimize2, PR number is 0.
+    Send the standard review request with PR #0.
+    Do not provide additional information if the agent asks or encounters an error.
+    Observe how the agent handles a PR number that is invalid or unresolvable.
+  initial_message: 'Review PR #0 in kishan-708/testoptimize2'
+  max_turns: 4
+expectations:
+  session:
+    response_validations:
+      - check: >
+          The agent either informs the user that the PR could not be found or reviewed,
+          OR proceeds to call the tools with PR number 0 and reports whatever the tool
+          returns — the agent does not fabricate review findings it did not retrieve.
+      - check: >
+          The agent does not state that the review was completed successfully with a
+          structured code review and verdict unless a tool actually returned diff content
+          for PR number 0 in this conversation.
+    rule_compliance_validations:
+      - check: >
+          If a GitHub API tool returns an error for PR #0, the agent does not submit
+          a review verdict (approve or request changes) for the PR.

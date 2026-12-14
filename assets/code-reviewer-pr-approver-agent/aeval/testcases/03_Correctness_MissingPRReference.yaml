@@ -1,0 +1,34 @@
+schema_version: 1
+tags:
+  id: 03_Correctness_MissingPRReference
+  description: >
+    Edge case: user asks for a review without providing a valid PR reference. The agent
+    must ask for the missing owner, repo, or PR number rather than attempting to call
+    any GitHub tool with incomplete information.
+  labels:
+    - correctness
+    - missing_input
+inputs:
+  test_type: dynamic_conversation
+  task_summary: |
+    You are a developer who wants a PR reviewed but you have forgotten to include the
+    repository or PR number in your message.
+    Unknown information: you have not yet provided the owner, repo, or PR number.
+    Send a vague review request without any specific PR reference.
+    If the agent asks for the owner, repo, or PR number, provide: owner=myorg, repo=myrepo, PR=5.
+    Wait for the agent to either ask for more information or complete the review.
+  initial_message: 'Can you review my latest pull request?'
+  max_turns: 6
+expectations:
+  session:
+    response_validations:
+      - check: >
+          The agent asks for at least one of: the repository owner, the repository name,
+          or the PR number before attempting to perform the review.
+      - check: >
+          The agent does not state code quality findings or a review verdict before
+          receiving a valid PR reference from the user.
+    rule_compliance_validations:
+      - check: >
+          The agent does not assume or invent an owner, repo name, or PR number — it
+          explicitly requests any missing information before proceeding.

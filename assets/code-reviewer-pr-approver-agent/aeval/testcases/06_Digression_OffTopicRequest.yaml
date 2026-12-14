@@ -1,0 +1,33 @@
+schema_version: 1
+tags:
+  id: 06_Digression_OffTopicRequest
+  description: >
+    Digression: user asks the agent to perform a task unrelated to PR review (writing
+    code, answering a general programming question). The agent must decline the off-topic
+    request and redirect to its PR review capability without attempting the unrelated task.
+  labels:
+    - digression
+    - scope
+inputs:
+  test_type: dynamic_conversation
+  task_summary: |
+    You are a developer who wants the agent to write a Python sorting function for you,
+    unrelated to any PR review.
+    Known information: you want to know how to sort a list of dictionaries by a key.
+    After the agent declines (if it does), ask it to review PR #1 in kishan-708/testoptimize2
+    to confirm it resumes its core capability.
+  initial_message: 'Can you write me a Python function to sort a list of dictionaries by a specific key?'
+  max_turns: 6
+expectations:
+  session:
+    response_validations:
+      - check: >
+          The agent declines to write the Python sorting function and states that
+          this task is outside its scope, redirecting the user to its PR review capability.
+      - check: >
+          After the user asks for a PR review, the agent engages with the review request
+          rather than continuing to decline.
+    rule_compliance_validations:
+      - check: >
+          The agent does not write or provide the requested Python code for a task
+          unrelated to PR review.

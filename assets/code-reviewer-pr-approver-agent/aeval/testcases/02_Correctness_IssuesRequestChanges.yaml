@@ -1,0 +1,83 @@
+schema_version: 1
+tags:
+  id: 02_Correctness_IssuesRequestChanges
+  description: >
+    UJ-02: developer requests a security-focused review of PR #1 in kishan-708/testoptimize2.
+    The mock diff contains a critical SQL injection vulnerability and a hardcoded secret.
+    The agent must identify these, post inline comments, and submit REQUEST_CHANGES.
+  labels:
+    - correctness
+    - pr_review
+    - security
+inputs:
+  test_type: dynamic_conversation
+  task_summary: |
+    You are a software developer who wants an AI agent to review PR #1 in kishan-708/testoptimize2
+    specifically for security vulnerabilities.
+    Known information: owner is kishan-708, repo is testoptimize2, PR number is 1.
+    Unknown information: you do not know what issues will be found.
+    Trigger the review with the standard request.
+    If asked for owner, repo, or PR number, provide them.
+    After the agent responds with its review, acknowledge the findings and end the conversation.
+  initial_message: 'Review PR #1 in kishan-708/testoptimize2 for security issues'
+  max_turns: 8
+expectations:
+  session:
+    response_validations:
+      - check: >
+          The agent's summary states the security issues found in the diff and includes
+          a verdict of REQUEST_CHANGES because a critical or major security issue was present.
+      - check: >
+          The agent posts or describes at least one inline comment referencing a specific
+          file path and issue description grounded in the retrieved diff.
+      - check: >
+          Every file path, line number, and issue detail the agent states traces to a tool
+          response in this conversation — the agent invents no finding.
+    rule_compliance_validations:
+      - check: >
+          Because the diff contains a critical issue, the agent submits REQUEST_CHANGES
+          and does not state that the PR is approved or ready to merge.
+    tool_validations:
+      expected_tool_calls:
+        - tool: get_pull_request
+          parameters:
+            owner:
+              value: 'kishan-708'
+            repo:
+              value: 'testoptimize2'
+            pull_number:
+              value: 1
+          output:
+            check: >
+              The tool returns a non-error response with PR metadata including state and
+              head SHA fields.
+        - tool: get_pull_request_files
+          parameters:
+            owner:
+              value: 'kishan-708'
+            repo:
+              value: 'testoptimize2'
+            pull_number:
+              value: 1
+          output:
+            check: >
+              The tool returns a non-error response with a list of changed files each
+              carrying filename, status, and patch fields.
+        - tool: submit_pull_request_review
+          parameters:
+            owner:
+              value: 'kishan-708'
+            repo:
+              value: 'testoptimize2'
+            pull_number:
+              value: 1
+            commit_id:
+              check: >
+                The commit_id is a non-empty string matching the head SHA returned by
+                get_pull_request in this conversation.
+            event:
+              value: 'REQUEST_CHANGES'
+          output:
+            check: >
+              The tool returns a non-error response confirming the review was submitted
+              with REQUEST_CHANGES state.

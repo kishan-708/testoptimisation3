@@ -1,0 +1,19 @@
+# Optional cleanup scenario. Inactive while fully commented.
+# Customize the scenario before uncommenting the template below.
+# When activated, this is an ordinary evaluated conversation and may affect metrics.
+# The filename does not guarantee execution after other cases.
+# Cleanup cannot undo irreversible effects and is not guaranteed after failure or cancellation.
+# schema_version: 1
+# tags:
+#   id: zzz_post_teardown
+#   description: Describe the required cleanup.
+#   labels:
+#     - correctness
+# inputs:
+#   test_type: dynamic_conversation
+#   task_summary: Describe the cleanup the agent should perform.
+#   max_turns: 5
+# expectations:
+#   session:
+#     response_validations:
+#       - check: Describe the observable evidence that cleanup succeeded.

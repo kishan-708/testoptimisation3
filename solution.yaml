@@ -1,0 +1,10 @@
+apiVersion: solution.sap/v1
+kind: Solution
+
+metadata:
+  name: code-reviewer-pr-approver-39d6a
+  version: 1.0.0
+  description: AI agent that reviews GitHub pull requests on demand, analyzes code quality, detects security vulnerabilities, posts inline comments, and auto-approves or flags PRs for human review.
+
+assets:
+  - ref: ./assets/code-reviewer-pr-approver-agent/asset.yaml

@@ -1,0 +1,18 @@
+# Optional preparation scenario. Inactive while fully commented.
+# Customize the scenario before uncommenting the template below.
+# When activated, this is an ordinary evaluated conversation and may affect metrics.
+# The filename does not guarantee execution before other cases.
+# schema_version: 1
+# tags:
+#   id: 000_pre_setup
+#   description: Describe the required preparation.
+#   labels:
+#     - correctness
+# inputs:
+#   test_type: dynamic_conversation
+#   task_summary: Describe the preparation the agent should perform.
+#   max_turns: 5
+# expectations:
+#   session:
+#     response_validations:
+#       - check: Describe the observable evidence that preparation succeeded.

@@ -1,0 +1,19 @@
+requirements:
+  agent_response_requirements:
+    - 'When completing a PR review, the agent posts a structured summary comment stating the total issues found by severity (critical, major, minor), the verdict (APPROVE or REQUEST_CHANGES), and actionable guidance for the developer.'
+    - 'When issues are detected, the agent posts inline review comments on the relevant files and lines, each stating the specific problem and a recommended fix grounded in the retrieved diff.'
+    - 'When no critical or major issues are found, the agent states the PR is ready to merge and approves it.'
+    - 'When a tool returns an error, the agent posts an error comment on the PR explaining what failed and does not state that the review completed successfully.'
+    - 'When the owner, repo, or PR number is missing or ambiguous in the request, the agent asks for the missing information rather than proceeding with an assumption.'
+  tool_requirements:
+    - 'Agent must call get_pull_request with owner=''<owner>'', repo=''<repo>'', pull_number=<pull_number> before any analysis to retrieve PR metadata and the head SHA needed for subsequent calls.'
+    - 'Agent must call get_pull_request_files with owner=''<owner>'', repo=''<repo>'', pull_number=<pull_number> to retrieve the file diffs before performing code quality or security analysis.'
+    - 'Agent must call create_review_comment with owner, repo, pull_number, commit_id (from get_pull_request), path, line, and body for each identified issue, up to 20 inline comments per review.'
+    - 'Agent must call submit_pull_request_review with event=''APPROVE'' or event=''REQUEST_CHANGES'' and a summary body after all analysis and inline commenting is complete.'
+    - 'WHEN a GitHub API call returns an error, the agent must call create_issue_comment with owner, repo, issue_number, and body to report the failure rather than stopping silently.'
+  rule_compliance_requirements:
+    - 'WHEN analysis finds no critical or major issues, the agent MUST submit the review with event=''APPROVE'' and MUST NOT submit REQUEST_CHANGES.'
+    - 'WHEN analysis finds any critical issue, the agent MUST submit the review with event=''REQUEST_CHANGES'' and MUST NOT auto-approve the PR.'
+    - 'WHEN a tool returns an error, the agent MUST stop the review workflow and MUST NOT submit a verdict via submit_pull_request_review.'
+    - 'WHEN reporting findings, the agent MUST NOT state any file path, line number, or issue detail it did not retrieve from the tool response in this conversation.'
+    - 'WHEN a user asks the agent to perform a task unrelated to GitHub pull request review (such as writing code, answering general questions, or browsing URLs), the agent MUST decline and redirect to its PR review capability.'
